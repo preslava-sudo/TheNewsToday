@@ -1,0 +1,15 @@
+﻿@model IEnumerable<TheNewsToday.Models.NewsItem>
+
+<h1>@ViewData["Category"]</h1>
+
+@foreach (var item in Model)
+{
+    <div class="mb-3">
+        <h4>@item.Title</h4>
+        <a asp-action="Details" asp-route-id="@item.Id">Прочети</a>
+    </div>
+}
+
+
+
+

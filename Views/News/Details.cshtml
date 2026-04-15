@@ -1,0 +1,437 @@
+﻿@model TheNewsToday.Models.NewsItem
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<TheNewsToday.Models.ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = Model.Title;
+    var currentUser = await UserManager.GetUserAsync(User);
+    var hasLiked = currentUser != null && Model.LikedByUsers != null && Model.LikedByUsers.Contains(currentUser.UserName!);
+
+    // FETCH AUTHOR DATA
+    var newsAuthor = await UserManager.FindByNameAsync(Model.Author ?? "");
+    var authorImg = !string.IsNullOrEmpty(newsAuthor?.ProfilePicturePath)
+                    ? Url.Content(newsAuthor.ProfilePicturePath)
+                    : "/images/profiles/default-avatar.png";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+@* Добавяме jQuery локално, ако случайно липсва в Layout *@
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<style>
+    :root {
+        --accent-blue: #568dff;
+        --accent-pink: #ff4d6d;
+        --bg-dark: #0a0a0c;
+        --card-bg: #16161a;
+        --text-main: #f1f5f9;
+        --text-muted: #94a3b8;
+    }
+
+    /* Reading Progress Bar */
+    .reading-progress-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: rgba(255,255,255,0.03);
+        z-index: 2000;
+    }
+
+    .progress-bar-soft {
+        height: 100%;
+        width: 0%;
+        background: var(--accent-blue);
+        box-shadow: 0 0 15px rgba(86, 141, 255, 0.4);
+        transition: width 0.1s ease-out;
+    }
+
+    .replies-container {
+        margin-top: 15px;
+        padding-left: 15px;
+    }
+
+    .reply-item {
+        border-left: 2px solid rgba(0, 123, 255, 0.3);
+        transition: all 0.3s ease;
+    }
+
+        .reply-item:hover {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border-left-color: #007bff;
+        }
+
+    .text-accent {
+        color: #00d4ff;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: 0.2s;
+    }
+
+        .text-accent:hover {
+            color: #fff;
+            text-shadow: 0 0 10px #00d4ff;
+        }
+
+    .soft-hero-wrapper {
+        position: relative;
+        border-radius: 24px;
+        overflow: hidden;
+        margin-bottom: 3rem;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+
+    .hero-main-img {
+        width: 100%;
+        max-height: 600px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .soft-article-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 800;
+        font-size: 3.5rem;
+        line-height: 1.1;
+        letter-spacing: -2px;
+        color: #fff;
+    }
+
+    .soft-article-content {
+        font-family: 'Inter', sans-serif;
+        font-size: 1.2rem;
+        line-height: 1.8;
+        color: #cbd5e1;
+    }
+
+    .btn-soft {
+        border-radius: 12px;
+        padding: 10px 24px;
+        font-weight: 700;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 2px solid transparent;
+    }
+
+    .btn-like-outline {
+        background: transparent;
+        border-color: rgba(86, 141, 255, 0.2);
+        color: var(--accent-blue);
+    }
+
+    .btn-liked {
+        background: var(--accent-pink);
+        color: white;
+        box-shadow: 0 8px 20px rgba(255, 77, 109, 0.3);
+    }
+
+    .soft-author-card {
+        background: rgba(255,255,255,0.03);
+        border-radius: 20px;
+        padding: 24px;
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .soft-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        object-fit: cover;
+    }
+
+    .comment-bubble {
+        background: #1c1c21;
+        border-radius: 18px;
+        padding: 20px;
+        margin-bottom: 1.2rem;
+        border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .comment-input {
+        background: #16161a;
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 15px;
+        color: #fff;
+        padding: 15px;
+    }
+
+    @@media (max-width: 768px) {
+        .soft-article-title {
+            font-size: 2.2rem;
+        }
+    }
+</style>
+
+<div class="reading-progress-container">
+    <div id="progress-bar" class="progress-bar-soft"></div>
+</div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-8">
+
+            @* HEADER *@
+            <header class="mb-5 text-center">
+                <span class="badge rounded-pill px-3 py-2 mb-3" style="background: rgba(86, 141, 255, 0.1); color: var(--accent-blue); font-weight: 700;">
+                    @Model.Category?.ToUpper()
+                </span>
+                <h1 class="soft-article-title mb-4">@Model.Title</h1>
+
+                <div class="d-flex justify-content-center align-items-center gap-4 text-muted small">
+                    <span><i class="bi bi-calendar-event"></i> @Model.CreatedAt.ToString("dd MMMM, yyyy")</span>
+                    <span><i class="bi bi-heart-fill"></i> <span id="header-likes">@(Model.LikedByUsers?.Count ?? 0)</span> харесвания</span>
+                </div>
+            </header>
+
+            @* HERO IMAGE *@
+            @if (!string.IsNullOrEmpty(Model.ImagePath))
+            {
+                <div class="soft-hero-wrapper">
+                    <img src="@Url.Content(Model.ImagePath)" class="hero-main-img" alt="Cover" />
+                </div>
+            }
+
+            @* CONTENT *@
+            <article class="soft-article-content mb-5">
+                @Html.Raw(Model.Content?.Replace("\n", "<p class='mb-4'>") + "</p>")
+            </article>
+
+            @* INTERACTION BAR *@
+            <div class="d-flex align-items-center gap-3 mb-5 p-3 rounded-4" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                @if (User.Identity?.IsAuthenticated ?? false)
+                {
+                    <button id="likeBtn" onclick="toggleLike(@Model.Id)" class="btn-soft @(hasLiked ? "btn-liked" : "btn-like-outline")">
+                        <i class="bi @(hasLiked ? "bi-heart-fill" : "bi-heart")"></i>
+                        <span id="likeText">@(hasLiked ? "Харесано" : "Харесай")</span>
+                    </button>
+                }
+                <span class="text-muted small fw-medium">
+                    <span id="like-count-label">@(Model.LikedByUsers?.Count ?? 0)</span> потребители одобриха това
+                </span>
+            </div>
+
+            @* AUTHOR PANEL *@
+            <div class="soft-author-card d-flex align-items-center gap-3 mb-5">
+                <img src="@authorImg" class="soft-avatar" onerror="this.src='/images/profiles/default-avatar.png';" />
+                <div>
+                    <span class="text-muted d-block small mb-1">АВТОР</span>
+                    <h4 class="text-white mb-0 h5">@(newsAuthor?.DisplayName ?? Model.Author)</h4>
+                </div>
+            </div>
+
+            @* --- COMMENTS SECTION --- *@
+            <section class="mt-5 pt-5 border-top border-white border-opacity-10">
+                <div class="d-flex justify-content-between align-items-end mb-4">
+                    <h3 class="h2 fw-bold mb-0" style="font-family: 'Plus Jakarta Sans'; color: #fff;">Коментари</h3>
+                    <span class="text-muted">@(Model.Comments?.Count ?? 0) съобщения</span>
+                </div>
+
+                @if (User.Identity?.IsAuthenticated ?? false)
+                {
+                    @Html.AntiForgeryToken() @* Генерира защитен токен за POST заявките *@
+                    <div class="mb-5">
+                        <textarea id="commentText" class="form-control comment-input bg-dark text-white border-secondary" rows="3" placeholder="Споделете мнението си..."></textarea>
+                        <div class="text-end mt-3">
+                            <button onclick="submitComment(@Model.Id)" class="btn btn-primary px-4">Изпрати коментар</button>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-dark text-center rounded-4 mb-5" style="background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1);">
+                        <p class="mb-0 small text-white-50">Моля, <a asp-area="Identity" asp-page="/Account/Login" class="text-primary fw-bold text-decoration-none">влезте</a>, за да оставите коментар.</p>
+                    </div>
+                }
+
+                <div id="comment-feed">
+                    @if (Model.Comments != null && Model.Comments.Any())
+                    {
+                        var mainComments = Model.Comments.Where(c => c.ParentCommentId == null).OrderByDescending(c => c.CreatedAt);
+
+                        foreach (var comment in mainComments)
+                        {
+                            <div class="comment-bubble mb-4" id="comment-@comment.Id" style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 15px;">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width:36px; height:36px;">
+                                            @(string.IsNullOrEmpty(comment.Author) ? "?" : comment.Author[0].ToString().ToUpper())
+                                        </div>
+                                        <div>
+                                            <span class="text-white fw-bold d-block">@comment.Author</span>
+                                            <small class="text-muted" style="font-size: 0.75rem;">@comment.CreatedAt.ToString("HH:mm | dd MMM yyyy")</small>
+                                        </div>
+                                    </div>
+
+                                    @if (User.Identity?.Name == comment.Author || User.IsInRole("Admin"))
+                                    {
+                                        <button class="btn btn-sm text-danger border-0 opacity-50 hover-opacity-100" onclick="deleteComment(@comment.Id)">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    }
+                                </div>
+
+                                <div class="text-white-50 mb-3 ms-1">
+                                    @comment.Text
+                                </div>
+
+                                <div class="mb-2">
+                                    <button class="btn btn-sm text-info p-0 small text-decoration-none" onclick="showReplyForm(@comment.Id)">
+                                        <i class="bi bi-reply-all"></i> ОТГОВОРИ
+                                    </button>
+                                </div>
+
+                                <div id="reply-form-@comment.Id" class="reply-form d-none mt-3 mb-3">
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" id="reply-text-@comment.Id" class="form-control bg-dark text-white border-secondary" placeholder="Вашият отговор...">
+                                        <button class="btn btn-primary" onclick="submitReply(@Model.Id, @comment.Id)">
+                                            <i class="bi bi-send"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                @if (comment.Replies != null && comment.Replies.Any())
+                                {
+                                    <div class="replies-container ms-4 ms-md-5 mt-3 border-start border-secondary border-opacity-25 ps-3">
+                                        @foreach (var reply in comment.Replies.OrderBy(r => r.CreatedAt))
+                                        {
+                                            <div class="reply-item mb-3 p-2 rounded" id="comment-@reply.Id" style="background: rgba(255,255,255,0.02);">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center text-white" style="width:24px; height:24px; font-size: 10px;">
+                                                            @(string.IsNullOrEmpty(reply.Author) ? "?" : reply.Author[0].ToString().ToUpper())
+                                                        </div>
+                                                        <span class="text-white small fw-bold">@reply.Author</span>
+                                                        <small class="text-muted" style="font-size: 0.65rem;">@reply.CreatedAt.ToString("HH:mm")</small>
+                                                    </div>
+                                                    @if (User.Identity?.Name == reply.Author || User.IsInRole("Admin"))
+                                                    {
+                                                        <button class="btn btn-sm text-danger border-0 p-0 opacity-50" onclick="deleteComment(@reply.Id)">
+                                                            <i class="bi bi-x-lg" style="font-size: 10px;"></i>
+                                                        </button>
+                                                    }
+                                                </div>
+                                                <div class="text-white-50 small ps-4">@reply.Text</div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="bi bi-chat-dots text-muted fs-1 d-block mb-3"></i>
+                            <p class="text-muted">Все още няма коментари. Споделете първото мнение!</p>
+                        </div>
+                    }
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Progress Bar
+        window.onscroll = () => {
+            let winScroll = document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            let bar = document.getElementById("progress-bar");
+            if(bar) bar.style.width = scrolled + "%";
+        };
+
+        // Likes Logic
+        async function toggleLike(id) {
+            const response = await fetch('/News/ToggleLike', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `newsId=${id}`
+            });
+            if (response.ok) {
+                const data = await response.json();
+                document.getElementById('like-count-label').innerText = data.count;
+                document.getElementById('header-likes').innerText = data.count;
+                const btn = document.getElementById('likeBtn');
+                const text = document.getElementById('likeText');
+                const icon = btn.querySelector('i');
+
+                if (data.hasLiked) {
+                    btn.className = 'btn-soft btn-liked';
+                    text.innerText = 'Харесано';
+                    icon.className = 'bi bi-heart-fill';
+                } else {
+                    btn.className = 'btn-soft btn-like-outline';
+                    text.innerText = 'Харесай';
+                    icon.className = 'bi bi-heart';
+                }
+            }
+        }
+
+        // --- ОБНОВЕНА ЛОГИКА ЗА КОМЕНТАРИ (С ТОКЕН) ---
+        function submitComment(newsId) {
+            var text = $("#commentText").val();
+            if (!text || !text.trim()) return;
+
+            // Вземаме токена
+            var token = $('input[name="__RequestVerificationToken"]').val();
+
+            $.post("/News/AddComment", {
+                id: newsId,
+                comment: text,
+                __RequestVerificationToken: token
+            }, function () {
+                location.reload();
+            }).fail(function() {
+                alert("Възникна грешка. Моля, проверете дали сте влезли в системата.");
+            });
+        }
+
+        function showReplyForm(commentId) {
+            var form = $("#reply-form-" + commentId);
+            if (form.hasClass("d-none")) {
+                $(".reply-form").addClass("d-none");
+                form.removeClass("d-none");
+            } else {
+                form.addClass("d-none");
+            }
+        }
+
+        function submitReply(newsId, parentId) {
+            var text = $("#reply-text-" + parentId).val();
+            if (!text || !text.trim()) return;
+
+            var token = $('input[name="__RequestVerificationToken"]').val();
+
+            $.post("/News/AddComment", {
+                id: newsId,
+                comment: text,
+                parentId: parentId,
+                __RequestVerificationToken: token
+            }, function () {
+                location.reload();
+            }).fail(function() {
+                alert("Възникна грешка при изпращане на отговора.");
+            });
+        }
+
+        function deleteComment(commentId) {
+            if (confirm("Сигурни ли сте, че искате да изтриете този коментар?")) {
+                var token = $('input[name="__RequestVerificationToken"]').val();
+
+                $.post("/News/DeleteComment", {
+                    commentId: commentId,
+                    __RequestVerificationToken: token
+                }, function () {
+                    $("#comment-" + commentId).fadeOut(300, function() { $(this).remove(); });
+                }).fail(function() {
+                    alert("Грешка при триене на коментара.");
+                });
+            }
+        }
+    </script>
+}

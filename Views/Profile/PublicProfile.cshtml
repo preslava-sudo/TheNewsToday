@@ -1,0 +1,156 @@
+﻿@model TheNewsToday.Models.ApplicationUser
+@{
+    ViewData["Title"] = "USER_DOSSIER";
+}
+
+<div class="article-page-wrapper animate-fade-in py-5">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                @* --- PROFILE CARD --- *@
+                <div class="cyber-profile-card">
+                    <div class="card-glitch-header"></div>
+
+                    <div class="profile-header-content text-center py-5">
+                        @* АВАТАР (HEXAGON) *@
+                        <div class="user-avatar-hex-large mx-auto mb-4">
+                            <img src="@(string.IsNullOrEmpty(Model.ProfilePicturePath) ? "/images/profiles/default-avatar.png" : Model.ProfilePicturePath)"
+                                 alt="User Avatar" />
+                        </div>
+
+                        @* Само потребителското име *@
+                        <h1 class="article-display-title mb-1">@Model.UserName</h1>
+
+                        <div class="d-flex justify-content-center gap-3 mt-4">
+                            <span class="cyber-badge">LEVEL: @(User.IsInRole("Admin") ? "ROOT_ADMIN" : "CITIZEN")</span>
+                            <span class="cyber-badge-outline">STATUS: ACTIVE</span>
+                        </div>
+                    </div>
+
+                    <div class="profile-body-content p-4 p-md-5">
+                        <div class="row g-4">
+                            @* BIO SECTION *@
+                            <div class="col-12 mb-4">
+                                <label class="cyber-label d-block mb-2">PERSONAL_DATA_BIO</label>
+                                <div class="bio-container p-3 border-cyber">
+                                    <p class="mb-0">@(string.IsNullOrEmpty(Model.Bio) ? "No decrypted biography available for this user." : Model.Bio)</p>
+                                </div>
+                            </div>
+
+                            @* INFO GRID *@
+                            <div class="col-md-6">
+                                <label class="cyber-label">CONTACT_EMAIL</label>
+                                <p class="text-white fs-5">@Model.Email</p>
+                            </div>
+                            <div class="col-md-6 text-md-end">
+                                <label class="cyber-label">NETWORK_JOIN_DATE</label>
+                                <p class="text-white fs-5">System Log Hidden</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-top border-cyber d-flex justify-content-between align-items-center">
+                            <a asp-controller="News" asp-action="Index" class="btn-cyber-outline">
+                                <i class="bi bi-arrow-left"></i> BACK_TO_FEED
+                            </a>
+
+                            <button onclick="reportUser('@Model.Id')" class="btn-cyber-report">
+                                <i class="bi bi-shield-exclamation"></i> REPORT_USER
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .user-avatar-hex-large {
+        width: 180px;
+        height: 180px;
+        background: var(--neon-cyan);
+        clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+        padding: 3px;
+        position: relative;
+        filter: drop-shadow(0 0 15px rgba(0, 243, 255, 0.3));
+    }
+
+        .user-avatar-hex-large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+        }
+
+    .cyber-profile-card {
+        background: rgba(10, 10, 15, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        position: relative;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-glitch-header {
+        height: 4px;
+        background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-red));
+    }
+
+    .bio-container {
+        background: rgba(255, 255, 255, 0.02);
+        font-family: 'JetBrains Mono', monospace;
+        color: rgba(255,255,255,0.7);
+        line-height: 1.6;
+    }
+
+    .cyber-badge-outline {
+        border: 1px solid var(--neon-cyan);
+        color: var(--neon-cyan);
+        padding: 2px 12px;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.8rem;
+    }
+
+    .btn-cyber-outline {
+        border: 1px solid rgba(255,255,255,0.2);
+        color: white;
+        text-decoration: none;
+        padding: 10px 20px;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.8rem;
+        transition: 0.3s;
+    }
+
+        .btn-cyber-outline:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+    .btn-cyber-report {
+        background: transparent;
+        border: 1px solid rgba(255, 0, 85, 0.3);
+        color: #ff0055;
+        padding: 8px 16px;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.75rem;
+        transition: 0.3s;
+    }
+
+        .btn-cyber-report:hover {
+            background: #ff0055;
+            color: white;
+            box-shadow: 0 0 10px #ff0055;
+        }
+</style>
+
+<script>
+    function reportUser(userId) {
+        const reason = prompt("Enter violation reason:");
+        if (reason) {
+            fetch('/Profile/ReportUser', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `reportedUserId=${userId}&reason=${encodeURIComponent(reason)}`
+            }).then(() => alert("USER_REPORTED: Transmission sent."));
+        }
+    }
+</script>

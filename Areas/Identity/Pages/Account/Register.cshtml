@@ -1,0 +1,134 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "СЪЗДАВАНЕ НА ПРОФИЛ";
+}
+
+<div class="auth-container d-flex align-items-center justify-content-center pt-5 pb-5">
+    <div class="auth-card animate-fade-in">
+
+        @* --- HEADER --- *@
+        <div class="text-center mb-5">
+            <div class="auth-brand-icon mb-3 floating-icon">
+                <i class="bi bi-person-plus-fill"></i>
+            </div>
+            <h2 class="fw-black text-white ls-tight uppercase">NEW_IDENTITY</h2>
+            <p class="text-muted small-caps">Генерирайте вашият системен достъп</p>
+        </div>
+
+        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger-custom small mb-4" role="alert"></div>
+
+            @* --- EMAIL --- *@
+            <div class="form-group-elegant mb-3">
+                <label class="form-label-small">REGISTRATION_EMAIL</label>
+                <div class="input-wrapper">
+                    <i class="bi bi-envelope input-icon"></i>
+                    <input asp-for="Input.Email" class="form-control elegant-input" autocomplete="username" placeholder="name@terminal.com" />
+                </div>
+                <span asp-validation-for="Input.Email" class="text-danger-custom"></span>
+            </div>
+
+            @* --- PASSWORD --- *@
+            <div class="form-group-elegant mb-3">
+                <label class="form-label-small">ENCRYPTION_KEY (PASSWORD)</label>
+                <div class="input-wrapper">
+                    <i class="bi bi-lock input-icon"></i>
+                    <input asp-for="Input.Password" type="password" class="form-control elegant-input" autocomplete="new-password" placeholder="••••••••" />
+                </div>
+                <span asp-validation-for="Input.Password" class="text-danger-custom"></span>
+            </div>
+
+            @* --- CONFIRM PASSWORD --- *@
+            <div class="form-group-elegant mb-3">
+                <label class="form-label-small">VERIFY_KEY</label>
+                <div class="input-wrapper">
+                    <i class="bi bi-shield-check input-icon"></i>
+                    <input asp-for="Input.ConfirmPassword" type="password" class="form-control elegant-input" autocomplete="new-password" placeholder="••••••••" />
+                </div>
+                <span asp-validation-for="Input.ConfirmPassword" class="text-danger-custom"></span>
+            </div>
+
+            @* --- ROLE SELECTION --- *@
+            <div class="form-group-elegant mb-5">
+                <label class="form-label-small">ACCESS_LEVEL (ROLE)</label>
+                <div class="input-wrapper select-glow" style="position: relative;">
+                    <i class="bi bi-person-badge input-icon"></i>
+                    <select asp-for="Input.Role" class="form-select elegant-input select-custom">
+                        <option value="Guest">Guest_Access (Limited)</option>
+                        <option value="User" selected>Standard_User</option>
+                        <option value="Moderator">Network_Moderator</option>
+                    </select>
+                    <i class="bi bi-chevron-down select-arrow"></i>
+                </div>
+            </div>
+
+            @* --- ACTION BUTTON --- *@
+            <button id="registerSubmit" type="submit" class="btn-primary-elegant w-100 py-3 mb-4">
+                СЪЗДАЙ ПРОФИЛ <i class="bi bi-check2-circle ms-2"></i>
+            </button>
+
+            @* --- FOOTER --- *@
+            <div class="text-center">
+                <span class="text-muted small opacity-50">ВЕЧЕ ИМАТЕ ИДЕНТИЧНОСТ?</span>
+                <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="auth-link-alt ms-1 small fw-bold">ВЛЕЗТЕ ТУК</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .floating-icon {
+        animation: float 3s ease-in-out infinite;
+        color: #3b82f6;
+    }
+
+    @@keyframes float {
+        0%, 100% {
+            transform: translateY(0px) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-8px) rotate(5deg);
+        }
+    }
+
+    .small-caps {
+        font-size: 0.6rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #636366;
+        text-transform: uppercase;
+    }
+
+    .select-custom {
+        cursor: pointer;
+        padding-right: 40px !important;
+    }
+
+    .select-arrow {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #48484a;
+        pointer-events: none;
+        font-size: 0.8rem;
+    }
+
+    .alert-danger-custom {
+        background: rgba(255, 62, 62, 0.05);
+        border: 1px solid rgba(255, 62, 62, 0.2);
+        color: #ff3e3e;
+        border-radius: 12px;
+    }
+
+    .text-danger-custom {
+        color: #ff3e3e;
+        font-size: 0.65rem;
+        font-weight: 700;
+        margin-top: 4px;
+        display: block;
+    }
+</style>
+

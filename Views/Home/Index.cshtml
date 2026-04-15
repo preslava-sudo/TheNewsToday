@@ -1,0 +1,204 @@
+﻿@{
+    ViewData["Title"] = "The News Today";
+}
+
+<div class="home-cyber-wrapper d-flex align-items-center justify-content-center">
+    @* Статична мрежа за дълбочина *@
+    <div class="cyber-grid"></div>
+
+    <div class="container text-center z-index-10">
+        <div class="hero-glass-panel">
+
+            <div class="status-bar mb-4">
+                <span class="status-node pulse-cyan"></span>
+                <span class="brand-tag-cyber">EST. 2024 // INDEPENDENT_MEDIA</span>
+            </div>
+
+            <h1 class="cyber-display-title">
+                THE <span class="neon-text-cyan">NEWS</span> <span class="neon-text-purple">TODAY</span>
+            </h1>
+
+            <div class="cyber-divider"></div>
+
+            <p class="terminal-subtitle-cyber">
+                <span id="typing-text"></span><span class="cyber-cursor">|</span>
+            </p>
+
+            <div class="action-area mt-5">
+                <a asp-controller="News" asp-action="Index" class="btn-cyber-clean">
+                    ВЛЕЗ В ПОТОКА <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @* Меко фоново сияние *@
+    <div class="soft-glow-ambient"></div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const text = "ОБЕКТИВНА ЖУРНАЛИСТИКА. ДИГИТАЛЕН ФОРМАТ. ПРОВЕРЕНА ИСТИНА.";
+        const target = document.getElementById("typing-text");
+        let i = 0;
+
+        function type() {
+            if (i < text.length) {
+                target.innerHTML += text.charAt(i);
+                i++;
+                setTimeout(type, 50);
+            }
+        }
+        type();
+    });
+</script>
+
+<style>
+    :root {
+        --neon-cyan: #00f3ff;
+        --neon-purple: #bc13fe;
+        --glass-panel-bg: rgba(10, 10, 18, 0.75);
+    }
+
+    .home-cyber-wrapper {
+        min-height: 90vh;
+        background: #050508;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+    }
+
+    /* ФОНОВА МРЕЖА - Вече е фиксирана и дискретна */
+    .cyber-grid {
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+        background-size: 60px 60px;
+        z-index: 1;
+    }
+
+    /* СТЪКЛЕН ПАНЕЛ - Чист дизайн */
+    .hero-glass-panel {
+        position: relative;
+        z-index: 10;
+        padding: 4rem 3rem;
+        background: var(--glass-panel-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 4px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .cyber-display-title {
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 900;
+        font-size: clamp(2.5rem, 8vw, 5rem);
+        color: #fff;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    .neon-text-cyan {
+        color: var(--neon-cyan);
+    }
+
+    .neon-text-purple {
+        color: var(--neon-purple);
+    }
+
+    /* ДИВЕРДЕР */
+    .cyber-divider {
+        height: 2px;
+        width: 80px;
+        background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+        margin: 2rem auto;
+    }
+
+    /* БУТОН - Без глич, само плавно сияние */
+    .btn-cyber-clean {
+        display: inline-block;
+        padding: 16px 45px;
+        background: transparent;
+        color: #fff;
+        border: 1px solid var(--neon-cyan);
+        text-decoration: none;
+        font-weight: 700;
+        letter-spacing: 2px;
+        transition: all 0.4s ease;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+    }
+
+        .btn-cyber-clean:hover {
+            background: rgba(0, 243, 255, 0.1);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+    /* СТАТУС */
+    .brand-tag-cyber {
+        font-size: 0.7rem;
+        letter-spacing: 3px;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .pulse-cyan {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: var(--neon-cyan);
+        border-radius: 50%;
+        margin-right: 10px;
+        box-shadow: 0 0 10px var(--neon-cyan);
+        animation: simple-pulse 2s infinite;
+    }
+
+    @@keyframes simple-pulse {
+        0%, 100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.4;
+        }
+    }
+
+    /* СУБТИТРИ */
+    .terminal-subtitle-cyber {
+        font-family: 'JetBrains Mono', monospace;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.9rem;
+    }
+
+    .cyber-cursor {
+        color: var(--neon-cyan);
+        animation: blink 1s infinite;
+    }
+
+    @@keyframes blink {
+        0%, 100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0;
+        }
+    }
+
+    /* МЕКО ФОНОВО ОСВЕТЛЕНИЕ */
+    .soft-glow-ambient {
+        position: absolute;
+        width: 50vw;
+        height: 50vw;
+        background: radial-gradient(circle, rgba(188, 19, 254, 0.05) 0%, transparent 70%);
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 2;
+        pointer-events: none;
+    }
+</style>
+
+

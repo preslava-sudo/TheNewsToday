@@ -1,0 +1,205 @@
+﻿@model TheNewsToday.Models.NewsItem
+
+@{
+    ViewData["Title"] = "НОВА ПУБЛИКАЦИЯ";
+}
+
+<div class="container pt-5 pb-5 cyber-fade-in">
+    <div class="mb-5">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2 cyber-breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none" style="color: var(--neon-cyan)">CONTENT</a></li>
+                <li class="breadcrumb-item active text-white-50">CREATE_STORY</li>
+            </ol>
+        </nav>
+        <h1 class="cyber-page-title">Нова <span class="text-neon-cyan">Публикация</span></h1>
+        <p class="cyber-subtitle">ИНТЕРФЕЙС ЗА ГЕНЕРИРАНЕ НА СЪДЪРЖАНИЕ // V.2.0</p>
+    </div>
+
+    <div class="row g-5">
+        <div class="col-lg-8">
+            <div class="cyber-glass-form-card">
+                @* enctype="multipart/form-data" е задължително за качване на снимки *@
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="text-neon-red mb-4 small font-monospace"></div>
+
+                    <div class="row g-4">
+                        @* ЗАГЛАВИЕ *@
+                        <div class="col-12">
+                            <label asp-for="Title" class="cyber-label">ЗАГЛАВИЕ_НА_СТАТИЯТА</label>
+                            <input asp-for="Title" class="form-control cyber-input" placeholder="Въведете заглавие..." />
+                            <span asp-validation-for="Title" class="text-neon-red x-small mt-1 d-block"></span>
+                        </div>
+
+                        @* КАТЕГОРИЯ *@
+                        <div class="col-md-6">
+                            <label asp-for="Category" class="cyber-label">СЕКТОР_КАТЕГОРИЯ</label>
+                            <div class="cyber-select-wrapper">
+                                <select asp-for="Category" class="form-select cyber-input">
+                                    <option value="">-- Избор на сектор --</option>
+                                    <option value="От последния час">От последния час</option>
+                                    <option value="В България">В България</option>
+                                    <option value="От света">От света</option>
+                                    <option value="Бизнес">Бизнес</option>
+                                    <option value="Криминална хроника">Криминална хроника</option>
+                                    <option value="Култура">Култура</option>
+                                    <option value="Спорт">Спорт</option>
+                                </select>
+                            </div>
+                            <span asp-validation-for="Category" class="text-neon-red x-small mt-1 d-block"></span>
+                        </div>
+
+                        @* ВИЗУАЛЕН МОДУЛ (СНИМКА) *@
+                        <div class="col-md-6">
+                            <label class="cyber-label">МЕДИЕН_АКТИВ (IMG)</label>
+                            <div class="cyber-file-input-wrapper position-relative">
+                                @* Името 'imageFile' съвпада с параметъра в контролера *@
+                                <input type="file" name="imageFile" class="form-control cyber-input" accept="image/*" />
+                                <i class="bi bi-upload position-absolute" style="right: 15px; top: 12px; color: var(--neon-cyan)"></i>
+                            </div>
+                        </div>
+
+                        @* СЪДЪРЖАНИЕ *@
+                        <div class="col-12">
+                            <label asp-for="Content" class="cyber-label">BODY_DATA (MARKDOWN_SUPPORT)</label>
+                            <textarea asp-for="Content" class="form-control cyber-input cyber-textarea" rows="12" placeholder="Напишете съдържанието тук..."></textarea>
+                            <span asp-validation-for="Content" class="text-neon-red x-small mt-1 d-block"></span>
+                        </div>
+                    </div>
+
+                    @* ACTIONS *@
+                    <div class="d-flex justify-content-between align-items-center mt-5 pt-4 border-top border-cyber" style="border-top: 1px solid rgba(0, 243, 255, 0.2) !important;">
+                        <a asp-action="Index" class="cyber-back-link">
+                            <i class="bi bi-arrow-left me-1"></i> CANCEL_TASK
+                        </a>
+                        <button type="submit" class="btn-cyber-submit">
+                            PUSH_TO_FEED <i class="bi bi-cpu ms-2"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        @* СТРАНИЧЕН ПАНЕЛ *@
+        <div class="col-lg-4 d-none d-lg-block">
+            <div class="cyber-sidebar-card mb-4" style="background: rgba(255, 255, 255, 0.03); padding: 20px; border: 1px solid rgba(0, 243, 255, 0.1);">
+                <h6 class="cyber-sidebar-title text-uppercase" style="font-family: 'Orbitron', sans-serif; font-size: 0.8rem; color: var(--neon-cyan);">
+                    <i class="bi bi-shield-check me-2"></i> Протокол за редакция
+                </h6>
+                <ul class="cyber-list mt-3" style="list-style: none; padding: 0; font-size: 0.8rem; color: rgba(255,255,255,0.7);">
+                    <li class="mb-2"><span class="text-neon-cyan">></span> Заглавие без кликбейт елементи.</li>
+                    <li class="mb-2"><span class="text-neon-cyan">></span> Минимален обем: 300 единици данни.</li>
+                    <li class="mb-2"><span class="text-neon-cyan">></span> Валидиране на източниците (Verified).</li>
+                    <li class="mb-2"><span class="text-neon-cyan">></span> Приоритет за "Водещи новини".</li>
+                </ul>
+            </div>
+
+            <div class="cyber-status-box rounded text-center" style="background: rgba(0, 243, 255, 0.05); padding: 15px; border: 1px dashed var(--neon-cyan);">
+                <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
+                    <span class="cyber-pulse-node"></span>
+                    <span class="cyber-status-text">UPLINK_ACTIVE</span>
+                </div>
+                <p class="x-small text-muted mb-0" style="font-size: 0.7rem;">Синхронизация с главния сървър в реално време.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @* Активира проверка на полетата в браузъра, преди да прати формата *@
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+<style>
+    :root {
+        --neon-cyan: #00f3ff;
+        --neon-purple: #bc13fe;
+        --neon-red: #ff0055;
+        --cyber-bg: #050508;
+    }
+
+    .cyber-fade-in {
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @Html.Raw("@") keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .cyber-label {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.7rem;
+        color: var(--neon-cyan);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+    }
+
+    .cyber-input {
+        background: rgba(255, 255, 255, 0.05) !important;
+        border: 1px solid rgba(0, 243, 255, 0.2) !important;
+        color: white !important;
+    }
+
+        .cyber-input:focus {
+            border-color: var(--neon-cyan) !important;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.3) !important;
+        }
+
+    .btn-cyber-submit {
+        background: transparent;
+        border: 1px solid var(--neon-cyan);
+        color: var(--neon-cyan);
+        padding: 12px 25px;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+    }
+
+        .btn-cyber-submit:hover {
+            background: var(--neon-cyan);
+            color: black;
+            box-shadow: 0 0 20px var(--neon-cyan);
+        }
+
+    .text-neon-red {
+        color: var(--neon-red);
+        text-shadow: 0 0 5px var(--neon-red);
+        font-size: 0.75rem;
+    }
+
+    .cyber-pulse-node {
+        width: 10px;
+        height: 10px;
+        background: var(--neon-cyan);
+        border-radius: 50%;
+        box-shadow: 0 0 10px var(--neon-cyan);
+        animation: pulse 1.5s infinite;
+    }
+
+    @Html.Raw("@") keyframes pulse {
+        0% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(0, 243, 255, 0.7);
+        }
+
+        70% {
+            transform: scale(1);
+            box-shadow: 0 0 0 10px rgba(0, 243, 255, 0);
+        }
+
+        100% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(0, 243, 255, 0);
+        }
+    }
+</style>

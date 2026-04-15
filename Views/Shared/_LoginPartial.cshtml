@@ -1,0 +1,120 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using TheNewsToday.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<ul class="navbar-nav ms-auto d-flex flex-row align-items-center justify-content-end gap-3 m-0 p-0">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        var currentUser = await UserManager.GetUserAsync(User);
+
+        @* 1. SYSTEM (ADMIN) - Override Mode *@
+        @if (User.IsInRole("Admin"))
+        {
+            <li class="nav-item">
+                <a asp-controller="Admin" asp-action="Index" class="btn-nav-glass btn-system-v3" title="System Override">
+                    <i class="bi bi-shield-lock-fill"></i>
+                    <span class="d-none d-xl-inline">SYSTEM_OVERRIDE</span>
+                </a>
+            </li>
+        }
+
+        @* 2. AVATAR - Central Neural Link *@
+        <li class="nav-item">
+            <a asp-controller="Profile" asp-action="Index" class="nav-avatar-link" title="Neural Profile">
+                <div class="nav-avatar-v3 @(User.IsInRole("Admin") ? "glow-admin" : "glow-user")">
+                    <img src="@(currentUser?.ProfilePicturePath ?? "/images/profiles/default-avatar.png")"
+                         onerror="this.src='/images/profiles/default-avatar.png';"
+                         alt="Identity" />
+                </div>
+            </a>
+        </li>
+
+        @* 3. CORE (SETTINGS) *@
+        <li class="nav-item">
+            <a asp-controller="Profile" asp-action="Settings" class="btn-nav-glass btn-core-v3" title="Kernel Config">
+                <i class="bi bi-cpu"></i>
+                <span class="d-none d-xl-inline">CORE_SETTINGS</span>
+            </a>
+        </li>
+
+        @* 4. OUT (LOGOUT) *@
+        <li class="nav-item">
+            <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "News", new { area = "" })" method="post" class="m-0 p-0">
+                <button type="submit" class="btn-nav-glass btn-out-v3" title="Terminate Connection">
+                    <i class="bi bi-power"></i>
+                    <span class="d-none d-xl-inline">DISCONNECT</span>
+                </button>
+            </form>
+        </li>
+    }
+    else
+    {
+        @* GUEST MODE *@
+        <li class="nav-item d-flex gap-4">
+            <a class="glass-auth-link" asp-area="Identity" asp-page="/Account/Login">
+                <span class="cyan-hex">0x</span> ВХОД
+            </a>
+            <a class="glass-auth-link register-accent" asp-area="Identity" asp-page="/Account/Register">
+                <span class="red-hex">0x</span> РЕГИСТРАЦИЯ
+            </a>
+        </li>
+    }
+</ul>
+
+<style>
+    /* Анимация за завъртане на аватара при ховър */
+    .nav-avatar-v3:hover img {
+        filter: contrast(1.2) brightness(1.1) saturate(1.2);
+    }
+
+    /* Стилизиране на 0x префиксите за Guest Mode */
+    .cyan-hex {
+        color: var(--neon-blue);
+        font-size: 0.6rem;
+        margin-right: 2px;
+    }
+
+    .red-hex {
+        color: var(--neon-red);
+        font-size: 0.6rem;
+        margin-right: 2px;
+    }
+
+    /* Допълнителен ефект за Disconnect бутона */
+    .btn-out-v3:hover i {
+        animation: flicker 0.1s infinite;
+    }
+
+    @@keyframes flicker {
+        0% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.4;
+        }
+
+        100% {
+            opacity: 1;
+        }
+    }
+
+    /* По-изразен Admin Glow */
+    .glow-admin {
+        border-color: #ffca28 !important;
+        box-shadow: 0 0 10px rgba(255, 202, 40, 0.3), inset 0 0 5px rgba(255, 202, 40, 0.2);
+    }
+
+    .glow-user {
+        border-color: rgba(0, 243, 255, 0.4) !important;
+        box-shadow: 0 0 10px rgba(0, 243, 255, 0.1);
+    }
+
+    /* Скриване на текста при много малки екрани, но запазване на иконите */
+    @@media (max-width: 1200px) {
+        .btn-nav-glass {
+            padding: 8px 12px;
+        }
+    }
+</style>

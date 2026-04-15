@@ -1,0 +1,259 @@
+﻿@model TheNewsToday.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Настройки на акаунта";
+}
+
+<div class="container mt-5 pt-md-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="elegant-card animate-fade-in shadow-lg">
+
+                @* --- HEADER --- *@
+                <div class="text-center mb-5">
+                    <div class="cyber-badge-mini mb-2">SYSTEM_AUTH_v2</div>
+                    <h2 class="fw-black text-white ls-tight">ACCOUNT_<span class="text-primary">SETTINGS</span></h2>
+                    <p class="text-muted small-caps">Управление на системната идентичност</p>
+                </div>
+
+                <form asp-action="UpdateSettings" method="post" enctype="multipart/form-data">
+
+                    @* --- PHOTO UPLOAD WITH LIVE PREVIEW --- *@
+                    <div class="text-center mb-5">
+                        <div class="position-relative d-inline-block avatar-container">
+                            <div class="avatar-glow"></div>
+                            <img src="@(Model.ProfilePicturePath ?? "/images/profiles/default.png")"
+                                 id="previewImg"
+                                 class="rounded-circle profile-avatar-main"
+                                 alt="Avatar">
+
+                            <label for="photoFile" class="photo-upload-overlay">
+                                <i class="bi bi-camera-fill"></i>
+                            </label>
+                        </div>
+                        <input type="file" id="photoFile" name="profilePic" class="d-none" accept="image/*" onchange="previewImage(event)">
+                        <div class="mt-3">
+                            <span class="upload-hint">CLICK_TO_REWRITE_IMAGE_DATA</span>
+                        </div>
+                    </div>
+
+                    @* --- USERNAME FIELD --- *@
+                    <div class="mb-4">
+                        <label class="form-label-elegant">IDENTIFIER (USERNAME)</label>
+                        <div class="input-group-elegant">
+                            <i class="bi bi-at"></i>
+                            <input type="text" name="userName" value="@Model.UserName" class="form-control elegant-input-v3" placeholder="username..." required>
+                        </div>
+                    </div>
+
+                    @* --- BIO FIELD --- *@
+                    <div class="mb-4">
+                        <label class="form-label-elegant">USER_STATUS (BIO)</label>
+                        <textarea name="bio" class="form-control elegant-input-v3 custom-scrollbar" rows="4" placeholder="Напишете нещо за себе си...">@Model.Bio</textarea>
+                    </div>
+
+                    @* --- SUBMIT ACTION --- *@
+                    <div class="d-grid mt-5">
+                        <button type="submit" class="btn-primary-elegant py-3">
+                            ЗАПАЗИ КОНФИГУРАЦИЯТА <i class="bi bi-cpu ms-2"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <div class="text-center mt-4">
+                    <a asp-controller="News" asp-action="Index" class="back-link-v3">
+                        <i class="bi bi-arrow-left-short"></i> ВРЪЩАНЕ КЪМ КОРПУСА
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Базови настройки за текст */
+    .fw-black {
+        font-weight: 900;
+    }
+
+    .ls-tight {
+        letter-spacing: -1.5px;
+    }
+
+    .small-caps {
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #636366;
+    }
+
+    /* Картата с ефект на стъкло */
+    .elegant-card {
+        background: rgba(18, 18, 20, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 24px;
+        padding: 45px;
+        backdrop-filter: blur(20px);
+        position: relative;
+    }
+
+    /* Аватар и ефекти */
+    .profile-avatar-main {
+        width: 130px;
+        height: 130px;
+        object-fit: cover;
+        background: #1a1a1c;
+        border: 3px solid #3b82f6;
+        padding: 4px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .avatar-glow {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 140px;
+        height: 140px;
+        background: rgba(59, 130, 246, 0.2);
+        filter: blur(20px);
+        border-radius: 50%;
+        z-index: 1;
+    }
+
+    .photo-upload-overlay {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        background: #3b82f6;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        cursor: pointer;
+        border: 4px solid #121214;
+        transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 3;
+    }
+
+        .photo-upload-overlay:hover {
+            transform: scale(1.1) rotate(15deg);
+            background: #2563eb;
+        }
+
+    /* Полета за въвеждане */
+    .form-label-elegant {
+        font-size: 0.6rem;
+        font-weight: 800;
+        color: #3b82f6;
+        letter-spacing: 1.5px;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .input-group-elegant {
+        position: relative;
+    }
+
+        .input-group-elegant i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.4);
+            z-index: 5;
+        }
+
+    .elegant-input-v3 {
+        background: rgba(255, 255, 255, 0.02) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 12px !important;
+        color: white !important;
+        padding: 14px 15px 14px 45px !important;
+        transition: 0.3s;
+    }
+
+        .elegant-input-v3:focus {
+            border-color: #3b82f6 !important;
+            background: rgba(59, 130, 246, 0.05) !important;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.1) !important;
+        }
+
+    /* Бутони и Линкове */
+    .btn-primary-elegant {
+        background: #3b82f6;
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-weight: 800;
+        font-size: 0.8rem;
+        letter-spacing: 2px;
+        transition: 0.4s;
+    }
+
+        .btn-primary-elegant:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+
+    .cyber-badge-mini {
+        font-size: 0.55rem;
+        color: #3b82f6;
+        border: 1px solid rgba(59,130,246,0.3);
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-weight: 800;
+    }
+
+    .upload-hint {
+        font-size: 0.6rem;
+        font-weight: 800;
+        color: #3b82f6;
+        opacity: 0.7;
+        letter-spacing: 1px;
+    }
+
+    .back-link-v3 {
+        color: #636366;
+        text-decoration: none;
+        font-size: 0.7rem;
+        font-weight: 700;
+        transition: 0.3s;
+    }
+
+        .back-link-v3:hover {
+            color: white;
+        }
+
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #3b82f6;
+        border-radius: 10px;
+    }
+</style>
+
+<script>
+    function previewImage(event) {
+        const reader = new FileReader();
+        const output = document.getElementById('previewImg');
+
+        // Малка анимация на "зареждане"
+        output.style.opacity = "0.3";
+
+        reader.onload = function(){
+            setTimeout(() => {
+                output.src = reader.result;
+                output.style.opacity = "1";
+            }, 300);
+        };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+</script>

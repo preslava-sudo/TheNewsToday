@@ -1,0 +1,293 @@
+﻿@model TheNewsToday.Models.ApplicationUser
+@{
+    ViewData["Title"] = "CORE Settings: " + Model.DisplayName;
+    var profileImg = Model.ProfilePicturePath ?? "/images/profiles/default-avatar.png";
+}
+
+<div class="profile-settings-page animate-fade-in">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-6">
+
+                @* --- HEADER BLOCK --- *@
+                <div class="text-center mb-5">
+                    <div class="d-inline-block">
+                        <span class="system-badge"><i class="bi bi-cpu me-2"></i>CORE_IDENTITY_MODULE</span>
+                    </div>
+                    <h1 class="display-5 fw-black text-white mt-3 ls-tight">ПРОФИЛ_ПАНЕЛ</h1>
+                    <div class="cyber-divider-short mx-auto"></div>
+                </div>
+
+                @* --- GLASS CARD --- *@
+                <div class="glass-form-container">
+                    <form asp-action="UpdateProfile" method="post" enctype="multipart/form-data">
+
+                        @* AVATAR - INTERACTIVE PREVIEW *@
+                        <div class="text-center mb-5">
+                            <div class="avatar-preview-wrapper" id="avatarTrigger">
+                                <img src="@profileImg" id="currentAvatar" class="avatar-circle-lg" alt="Profile" />
+                                <div class="avatar-status-online"></div>
+                                <div class="avatar-hover-label">UPLOAD_NEW</div>
+                            </div>
+                            <div class="identity-info mt-3">
+                                <span class="text-neon-blue font-monospace small">USER_UID: @Model.Id.Substring(0, 8).ToUpper()</span>
+                                <p class="text-muted small mb-0">@Model.Email</p>
+                            </div>
+                        </div>
+
+                        <div class="row g-4">
+                            @* DISPLAY NAME *@
+                            <div class="col-md-12">
+                                <label class="input-label-v3">ПУБЛИЧНО_ИМЕ (ALIAS)</label>
+                                <div class="input-group-v3">
+                                    <i class="bi bi-person-badge input-icon-v3"></i>
+                                    <input type="text" name="displayName" value="@Model.DisplayName" class="form-control elegant-input-v3" placeholder="Изберете уникален псевдоним..." required />
+                                </div>
+                            </div>
+
+                            @* PHOTO UPLOAD *@
+                            <div class="col-md-12">
+                                <label class="input-label-v3">ВИЗУАЛЕН_ИНТЕРФЕЙС (AVATAR_DATA)</label>
+                                <div class="input-group-v3">
+                                    <i class="bi bi-camera input-icon-v3"></i>
+                                    <input type="file" name="photo" id="photoInput" class="form-control elegant-input-v3" accept="image/*" />
+                                </div>
+                                <small class="text-muted x-small mt-1 d-block">Препоръчителен формат: 1:1, PNG или JPG</small>
+                            </div>
+
+                            @* BIO *@
+                            <div class="col-12">
+                                <label class="input-label-v3">БИОГРАФИЯ (KERNEL_INFO)</label>
+                                <textarea name="bio" class="form-control elegant-input-v3 py-3 font-monospace" rows="4" placeholder="Кратка информация за вас...">@Model.Bio</textarea>
+                            </div>
+
+                            @* SECURITY NOTE *@
+                            <div class="col-12">
+                                <div class="security-lock-notice">
+                                    <i class="bi bi-shield-lock-fill text-neon-blue"></i>
+                                    <span>Вашите данни се криптират по стандарт AES-256 преди запис.</span>
+                                </div>
+                            </div>
+
+                            @* ACTIONS *@
+                            <div class="col-12 mt-5">
+                                <button type="submit" class="btn-save-profile">
+                                    <span class="btn-text">СИНХРОНИЗИРАЙ_ПРОМЕНИТЕ</span>
+                                    <i class="bi bi-arrow-repeat ms-2"></i>
+                                </button>
+
+                                <div class="text-center mt-4">
+                                    <a asp-controller="Home" asp-action="Index" class="link-back-elegant">
+                                        <i class="bi bi-chevron-left me-1"></i> ОТКАЗ И ВРЪЩАНЕ
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --neon-blue: #3b82f6;
+        --cyber-bg: #0a0a0c;
+        --glass-border: rgba(255, 255, 255, 0.08);
+    }
+
+    .profile-settings-page {
+        min-height: 100vh;
+        background: radial-gradient(circle at 0% 0%, #11111a 0%, var(--cyber-bg) 100%);
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .ls-tight {
+        letter-spacing: -2px;
+    }
+
+    .system-badge {
+        background: rgba(59, 130, 246, 0.1);
+        color: var(--neon-blue);
+        padding: 6px 14px;
+        border-radius: 4px;
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .cyber-divider-short {
+        width: 60px;
+        height: 3px;
+        background: var(--neon-blue);
+        margin-top: 15px;
+        box-shadow: 0 0 10px var(--neon-blue);
+    }
+
+    /* GLASS CARD */
+    .glass-form-container {
+        background: rgba(255, 255, 255, 0.02);
+        backdrop-filter: blur(30px);
+        border: 1px solid var(--glass-border);
+        border-radius: 4px;
+        padding: 40px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .glass-form-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+        }
+
+    /* AVATAR SYSTEM */
+    .avatar-preview-wrapper {
+        position: relative;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .avatar-circle-lg {
+        width: 130px;
+        height: 130px;
+        border-radius: 4px;
+        object-fit: cover;
+        border: 1px solid var(--neon-blue);
+        padding: 4px;
+        background: rgba(59, 130, 246, 0.05);
+    }
+
+    .avatar-hover-label {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: rgba(59, 130, 246, 0.8);
+        color: white;
+        font-size: 0.55rem;
+        font-weight: 900;
+        padding: 4px 0;
+        opacity: 0;
+        transition: 0.3s;
+    }
+
+    .avatar-preview-wrapper:hover .avatar-hover-label {
+        opacity: 1;
+    }
+
+    .avatar-preview-wrapper:hover .avatar-circle-lg {
+        box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .avatar-status-online {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        width: 14px;
+        height: 14px;
+        background: #00f3ff;
+        border-radius: 50%;
+        box-shadow: 0 0 10px #00f3ff;
+    }
+
+    /* FORM ELEMENTS */
+    .input-label-v3 {
+        font-size: 0.6rem;
+        font-weight: 800;
+        color: var(--neon-blue);
+        letter-spacing: 2px;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .elegant-input-v3 {
+        background: rgba(0, 0, 0, 0.3) !important;
+        border: 1px solid var(--glass-border) !important;
+        border-radius: 2px !important;
+        color: #fff !important;
+        padding: 14px 20px 14px 50px !important;
+    }
+
+        .elegant-input-v3:focus {
+            border-color: var(--neon-blue) !important;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.2) !important;
+        }
+
+    .security-lock-notice {
+        background: rgba(59, 130, 246, 0.05);
+        padding: 12px;
+        border-radius: 4px;
+        font-size: 0.65rem;
+        color: #a1a1a6;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid rgba(59, 130, 246, 0.1);
+    }
+
+    /* SAVE BUTTON */
+    .btn-save-profile {
+        width: 100%;
+        padding: 16px;
+        background: var(--neon-blue);
+        border: none;
+        color: white;
+        font-weight: 900;
+        font-size: 0.85rem;
+        letter-spacing: 2px;
+        transition: 0.3s;
+        border-radius: 2px;
+    }
+
+        .btn-save-profile:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+        }
+
+    .link-back-elegant {
+        color: rgba(255,255,255,0.3);
+        text-decoration: none;
+        font-size: 0.7rem;
+        font-weight: 700;
+        transition: 0.3s;
+    }
+
+        .link-back-elegant:hover {
+            color: #fff;
+        }
+
+    .text-neon-blue {
+        color: var(--neon-blue);
+    }
+
+    .x-small {
+        font-size: 0.6rem;
+    }
+</style>
+
+<script>
+    // Live Image Preview Logic
+    document.getElementById('photoInput').onchange = function (evt) {
+        const [file] = this.files;
+        if (file) {
+            const preview = document.getElementById('currentAvatar');
+            preview.src = URL.createObjectURL(file);
+            preview.style.filter = "hue-rotate(180deg)"; // Малко визуален ефект при смяна
+            setTimeout(() => preview.style.filter = "none", 500);
+        }
+    }
+
+    // Trigger file input when clicking avatar preview
+    document.getElementById('avatarTrigger').onclick = function() {
+        document.getElementById('photoInput').click();
+    }
+</script>

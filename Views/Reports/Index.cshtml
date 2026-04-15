@@ -1,0 +1,241 @@
+﻿@model IEnumerable<TheNewsToday.Models.UserReport>
+
+@{
+    ViewData["Title"] = "SECURITY_REPORTS";
+}
+
+<div class="article-page-v3 pt-5">
+    <div class="container content-wrapper-v3">
+
+        @* --- HEADER BLOCK --- *@
+        <div class="header-block-v3 animate-fade-in d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+            <div>
+                <span class="category-badge-v3 shadow-pulse">SECURITY MONITOR</span>
+                <h1 class="main-title-v3">INTRUSION_LOGS</h1>
+            </div>
+            <div class="meta-v3 mb-2">
+                <span class="meta-item"><i class="bi bi-shield-lock-fill text-neon-blue"></i> DATABASE_STATUS: <span class="text-success">ENCRYPTED</span></span>
+            </div>
+        </div>
+
+        @* --- GLASS TABLE CONTAINER --- *@
+        <div class="glass-body-v3 p-0 overflow-hidden shadow-2xl border-glass">
+            <div class="table-responsive">
+                <table class="table glass-table-clean m-0">
+                    <thead>
+                        <tr>
+                            <th><i class="bi bi-clock-history me-2"></i>TIMESTAMP</th>
+                            <th>SOURCE_ID</th>
+                            <th>VIOLATION_TYPE</th>
+                            <th>STATUS</th>
+                            <th class="text-end">ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-5 opacity-50 font-monospace">
+                                    [ NO_THREATS_DETECTED_IN_CURRENT_SESSION ]
+                                </td>
+                            </tr>
+                        }
+
+                        @foreach (var report in Model)
+                        {
+                            <tr class="glass-row @(report.IsResolved ? "row-resolved-v3" : "row-active-v3")">
+                                <td class="font-monospace small opacity-75">
+                                    @report.ReportedAt.ToString("yyyy-MM-dd") <br />
+                                    <span class="text-neon-blue">@report.ReportedAt.ToString("HH:mm:ss")</span>
+                                </td>
+                                <td class="font-monospace">
+                                    <span class="id-tag">@report.ReporterId.Substring(0, 8).ToUpper()</span>
+                                </td>
+                                <td class="text-white">
+                                    <div class="violation-text">@report.Reason</div>
+                                </td>
+                                <td>
+                                    @if (report.IsResolved)
+                                    {
+                                        <span class="badge-status resolved"><i class="bi bi-patch-check-fill me-1"></i>CLEARED</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-status threat"><i class="bi bi-exclamation-octagon-fill me-1"></i>THREAT</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    @if (!report.IsResolved)
+                                    {
+                                        <form asp-action="ResolveReport" asp-route-id="@report.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn-resolve-v3">
+                                                [ EXECUTE_RESOLUTION ]
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <div class="resolved-check">
+                                            <i class="bi bi-check2-all text-success"></i>
+                                            <span class="small font-monospace opacity-50 ms-1">CLOSED</span>
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    :root {
+        --neon-red: #ff3e3e;
+        --neon-blue: #3b82f6;
+        --neon-purple: #a855f7;
+        --cyber-black: #0d0d0f;
+        --glass-white: rgba(255, 255, 255, 0.03);
+    }
+
+    .article-page-v3 {
+        min-height: 100vh;
+        background: radial-gradient(circle at 50% 0%, #1a1a2e 0%, var(--cyber-black) 100%);
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .main-title-v3 {
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 900;
+        color: white;
+        letter-spacing: -1px;
+        margin-top: 10px;
+    }
+
+    .category-badge-v3 {
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        padding: 5px 12px;
+        border-radius: 4px;
+        color: white;
+        background: var(--neon-red);
+    }
+
+    .shadow-pulse {
+        box-shadow: 0 0 15px rgba(255, 62, 62, 0.3);
+        animation: pulseRed 2s infinite;
+    }
+
+    @@keyframes pulseRed {
+        0% {
+            opacity: 0.8;
+        }
+
+        50% {
+            opacity: 1;
+        }
+
+        100% {
+            opacity: 0.8;
+        }
+    }
+
+    /* TABLE STYLING */
+    .glass-body-v3 {
+        background: var(--glass-white);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .glass-table-clean thead th {
+        background: rgba(0, 0, 0, 0.2);
+        color: var(--neon-blue);
+        font-size: 0.7rem;
+        letter-spacing: 1px;
+        padding: 20px;
+        border-bottom: 2px solid rgba(59, 130, 246, 0.2);
+    }
+
+    .glass-row {
+        transition: 0.3s;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+    }
+
+        .glass-row:hover {
+            background: rgba(255, 255, 255, 0.02);
+            transform: scale(1.002);
+        }
+
+    .row-active-v3 {
+        border-left: 3px solid var(--neon-red);
+    }
+
+    .row-resolved-v3 {
+        border-left: 3px solid #10b981;
+        opacity: 0.8;
+    }
+
+    .id-tag {
+        color: var(--neon-purple);
+        background: rgba(168, 85, 247, 0.1);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+    }
+
+    .violation-text {
+        font-size: 0.9rem;
+        max-width: 300px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* BADGES */
+    .badge-status {
+        font-size: 0.6rem;
+        font-weight: 900;
+        padding: 4px 10px;
+        border-radius: 2px;
+        letter-spacing: 1px;
+    }
+
+        .badge-status.threat {
+            background: rgba(255, 62, 62, 0.1);
+            color: var(--neon-red);
+            border: 1px solid var(--neon-red);
+        }
+
+        .badge-status.resolved {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border: 1px solid #10b981;
+        }
+
+    /* ACTION BUTTON */
+    .btn-resolve-v3 {
+        color: var(--neon-blue);
+        background: transparent;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        font-size: 0.7rem;
+        font-weight: 800;
+        padding: 6px 12px;
+        transition: 0.3s;
+    }
+
+        .btn-resolve-v3:hover {
+            background: var(--neon-blue);
+            color: white;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+    .meta-v3 .meta-item {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #a1a1a6;
+        letter-spacing: 1px;
+    }
+</style>

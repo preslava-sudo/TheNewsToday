@@ -1,0 +1,263 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject UserManager<TheNewsToday.Models.ApplicationUser> UserManager
+
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - THE NEWS TODAY</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    @* Добавяне на новите "меки" шрифтове *@
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --accent-blue: #568dff;
+            --soft-white: #f8fafc;
+            --text-muted: #94a3b8;
+            --bg-dark: #0a0a0c;
+            --card-glass: rgba(22, 22, 26, 0.7);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at 0% 0%, rgba(86, 141, 255, 0.08) 0%, transparent 35%), radial-gradient(circle at 100% 100%, rgba(86, 141, 255, 0.05) 0%, transparent 35%);
+            color: var(--soft-white);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* --- NAVBAR СТИЛ --- */
+        .navbar-custom {
+            background: rgba(10, 10, 12, 0.8) !important;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 12px 0;
+            z-index: 1050;
+        }
+
+        .navbar-brand {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            letter-spacing: -1px;
+            font-size: 1.4rem;
+            color: var(--soft-white) !important;
+            transition: 0.3s ease;
+        }
+
+            .navbar-brand span {
+                color: var(--accent-blue);
+            }
+
+        /* --- НАВИГАЦИОННИ ЛИНКОВЕ --- */
+        .nav-link {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6) !important;
+            padding: 0.5rem 0.8rem !important;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+            .nav-link:hover, .nav-link.active-cat {
+                color: var(--accent-blue) !important;
+                transform: translateY(-1px);
+            }
+
+        /* --- БУТОНИ В МЕНЮТО --- */
+        .btn-nav-soft {
+            padding: 8px 18px;
+            border-radius: 12px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white !important;
+        }
+
+            .btn-nav-soft:hover {
+                background: var(--accent-blue);
+                border-color: var(--accent-blue);
+                box-shadow: 0 8px 20px rgba(86, 141, 255, 0.2);
+            }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 8px 12px;
+            color: #ff4d4d;
+            transition: 0.3s;
+        }
+
+            .btn-logout:hover {
+                background: rgba(255, 77, 77, 0.1);
+                border-color: #ff4d4d;
+            }
+
+        /* --- ФУТЪР --- */
+        .soft-footer {
+            background: #050507;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 40px 0;
+            margin-top: auto;
+        }
+
+        .status-pill {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 30px;
+            padding: 6px 16px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+            box-shadow: 0 0 10px #10b981;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #2a2a30;
+            border-radius: 10px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--accent-blue);
+            }
+    </style>
+</head>
+
+<body>
+    <div style="height: 3px; width: 100%; background: var(--accent-blue); opacity: 0.8;"></div>
+
+    <nav class="navbar navbar-expand-xl navbar-dark sticky-top navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" asp-controller="News" asp-action="Index" asp-route-category="">
+                <span>THE</span>NEWS<span>.</span>TODAY
+            </a>
+
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+                <i class="bi bi-list" style="color: var(--accent-blue); font-size: 2rem;"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navContent">
+                <ul class="navbar-nav mx-auto ps-lg-4">
+                    @{
+                        // Обновени категории съгласно Create формата ти
+                        var categories = new[] { "От последния час", "В България", "От света", "Бизнес", "Криминална хроника", "Култура", "Спорт" };
+                        var currentCat = ViewData["CurrentCategory"] as string;
+
+                        foreach (var cat in categories)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(currentCat == cat ? "active-cat" : "")"
+                                   asp-controller="News" asp-action="Index" asp-route-category="@cat">@cat</a>
+                            </li>
+                        }
+                    }
+                </ul>
+
+                <div class="d-flex align-items-center gap-2 mt-3 mt-xl-0">
+                    @if (User.Identity?.IsAuthenticated ?? false)
+                    {
+                        var user = await UserManager.GetUserAsync(User);
+
+                        <a asp-controller="Profile" asp-action="Settings" class="nav-avatar-wrap d-none d-sm-block">
+                            <img src="@(string.IsNullOrEmpty(user?.ProfilePicturePath) ? "/images/profiles/default-avatar.png" : Url.Content(user.ProfilePicturePath))"
+                                 alt="Profile"
+                                 style="width: 35px; height: 35px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);" />
+                        </a>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-controller="Admin" asp-action="Dashboard" class="btn-nav-soft" style="color: #fbbf24 !important; border-color: rgba(251, 191, 36, 0.2);">
+                                <i class="bi bi-shield-lock"></i> АДМИН
+                            </a>
+                        }
+
+                        <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "News", new { area = "" })" method="post" class="m-0">
+                            <button type="submit" class="btn-logout" title="Изход">
+                                <i class="bi bi-box-arrow-right"></i>
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a asp-area="Identity" asp-page="/Account/Login" class="btn-nav-soft">
+                            <i class="bi bi-door-open"></i> ВХОД
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main role="main" class="flex-grow-1 animate-fade-in">
+        @RenderBody()
+    </main>
+
+    <footer class="soft-footer text-center">
+        <div class="container">
+            <div class="mb-4">
+                <span class="status-pill">
+                    <span class="online-dot"></span>
+                    СИСТЕМАТА Е ОНЛАЙН // HUB_ACTIVE
+                </span>
+            </div>
+
+            <div class="row opacity-50 small" style="color: var(--text-muted);">
+                <div class="col-md-4 text-md-start mb-2">Node: @Environment.MachineName</div>
+                <div class="col-md-4 mb-2">© @DateTime.Now.Year — The News Today</div>
+                <div class="col-md-4 text-md-end">Secure Data Stream V2.0</div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

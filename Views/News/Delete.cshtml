@@ -1,0 +1,190 @@
+﻿@model TheNewsToday.Models.NewsItem
+
+@{
+    ViewData["Title"] = "ИЗТРИВАНЕ НА ОБЕКТ";
+}
+
+<div class="cyber-delete-wrapper d-flex align-items-center justify-content-center">
+    <div class="col-md-6 col-lg-4 cyber-fade-in">
+
+        @* --- WARNING TERMINAL CARD --- *@
+        <div class="cyber-glass-card border-danger-glow p-5 text-center">
+
+            @* WARNING ICON *@
+            <div class="mb-4 d-flex justify-content-center">
+                <div class="cyber-alert-box">
+                    <i class="bi bi-exclamation-octagon"></i>
+                </div>
+            </div>
+
+            @* HEADER *@
+            <h2 class="cyber-header-red mb-3">ELIMINATE_OBJECT?</h2>
+            <div class="cyber-warning-tag mb-5">
+                <span class="tag-line">ВНИМАНИЕ: ДЕЙСТВИЕТО Е НЕОБРАТИМО</span>
+            </div>
+
+            @* PREVIEW INFO *@
+            <div class="cyber-preview-terminal mb-5">
+                <div class="terminal-top">
+                    <span class="terminal-id">ID: @Model.Id.ToString().ToUpper().Substring(0, 8)</span>
+                </div>
+                <div class="p-3">
+                    <span class="preview-label">СУБЪЕКТ:</span>
+                    <h5 class="text-white fw-bold mt-1">@Model.Title</h5>
+
+                    <div class="d-flex justify-content-center gap-3 mt-3 opacity-50 font-monospace" style="font-size: 0.65rem;">
+                        <span><i class="bi bi-tag"></i> @Model.Category</span>
+                        <span>|</span>
+                        <span><i class="bi bi-calendar3"></i> @DateTime.Now.ToString("yyyy-MM-dd")</span>
+                    </div>
+                </div>
+            </div>
+
+            @* ACTIONS *@
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="Id" />
+
+                <div class="d-grid gap-3">
+                    <button type="submit" class="btn-cyber-danger">
+                        EXECUTE_ERASE <i class="bi bi-trash3-fill ms-2"></i>
+                    </button>
+
+                    <a asp-action="Index" class="btn-cyber-cancel">
+                        <i class="bi bi-arrow-left me-1"></i> ABORT_MISSION
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --neon-red: #ff0055;
+        --dark-bg: #050508;
+        --glass-bg: rgba(15, 15, 20, 0.85);
+    }
+
+    .cyber-delete-wrapper {
+        min-height: 90vh;
+        background: radial-gradient(circle at center, #0d0d12 0%, #050508 100%);
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* CARD DESIGN */
+    .cyber-glass-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(25px);
+        border: 1px solid rgba(255, 0, 85, 0.15);
+        border-radius: 4px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .border-danger-glow {
+        box-shadow: 0 0 40px rgba(255, 0, 85, 0.1);
+    }
+
+    /* ICONS & ALERTS */
+    .cyber-alert-box {
+        width: 70px;
+        height: 70px;
+        background: rgba(255, 0, 85, 0.05);
+        border: 1px solid var(--neon-red);
+        color: var(--neon-red);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        box-shadow: 0 0 20px rgba(255, 0, 85, 0.3);
+    }
+
+    .cyber-header-red {
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 900;
+        color: #fff;
+        letter-spacing: 2px;
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+    }
+
+    .cyber-warning-tag {
+        font-size: 0.6rem;
+        letter-spacing: 3px;
+        color: var(--neon-red);
+        font-weight: 800;
+    }
+
+    /* TERMINAL STYLE PREVIEW */
+    .cyber-preview-terminal {
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 2px;
+        text-align: left;
+    }
+
+    .terminal-top {
+        background: rgba(255, 0, 85, 0.1);
+        padding: 5px 12px;
+        font-size: 0.55rem;
+        color: var(--neon-red);
+        letter-spacing: 1px;
+    }
+
+    .preview-label {
+        font-size: 0.55rem;
+        color: rgba(255, 255, 255, 0.3);
+        display: block;
+    }
+
+    /* BUTTONS */
+    .btn-cyber-danger {
+        background: transparent;
+        border: 1px solid var(--neon-red);
+        color: var(--neon-red);
+        padding: 15px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        font-size: 0.8rem;
+        transition: 0.3s;
+        text-transform: uppercase;
+    }
+
+        .btn-cyber-danger:hover {
+            background: var(--neon-red);
+            color: #fff;
+            box-shadow: 0 0 25px var(--neon-red);
+            transform: scale(1.02);
+        }
+
+    .btn-cyber-cancel {
+        color: rgba(255, 255, 255, 0.4);
+        text-decoration: none;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        transition: 0.3s;
+    }
+
+        .btn-cyber-cancel:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+
+    .cyber-fade-in {
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+

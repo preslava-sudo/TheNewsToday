@@ -1,0 +1,396 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject UserManager<TheNewsToday.Models.ApplicationUser> UserManager
+@model TheNewsToday.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Админ Панел";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<div class="admin-wrapper">
+    <div class="container py-5">
+
+        @* --- HEADER С БЪРЗИ ДЕЙСТВИЯ --- *@
+        <div class="row mb-5 align-items-center">
+            <div class="col-md-5">
+                <h1 class="display-5 fw-bold text-white mb-1">Управление</h1>
+                <p class="text-info opacity-75 mb-0"><i class="bi bi-cpu-fill me-2"></i>Контролен център на The News Today</p>
+            </div>
+
+            <div class="col-md-7 text-md-end mt-3 mt-md-0">
+                <div class="d-flex justify-content-md-end gap-3">
+                    <a asp-area="" asp-controller="News" asp-action="Create" class="btn-quick-action action-primary">
+                        <i class="bi bi-plus-lg"></i> Нова Статия
+                    </a>
+                    <a asp-area="" asp-controller="Home" asp-action="Index" class="btn-quick-action action-outline">
+                        <i class="bi bi-eye"></i> Към Сайта
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        @* --- СТАТИСТИКИ (STATS ROW) --- *@
+        <div class="row mb-5 g-4">
+            <div class="col-md-4">
+                <div class="stat-card shadow-sm pulse-blue">
+                    <span class="stat-label">ОБЩО НОВИНИ</span>
+                    <span class="stat-value">@Model.TotalNews</span>
+                    <i class="bi bi-newspaper stat-icon"></i>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card shadow-sm pulse-cyan">
+                    <span class="stat-label">ПОТРЕБИТЕЛИ</span>
+                    <span class="stat-value text-primary">@Model.TotalUsers</span>
+                    <i class="bi bi-people-fill stat-icon"></i>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card shadow-sm">
+                    <span class="stat-label">СИСТЕМЕН СТАТУС</span>
+                    <span class="stat-value text-success">ONLINE</span>
+                    <i class="bi bi-shield-check stat-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        @* --- ТАБЛИЦА С ПОТРЕБИТЕЛИ --- *@
+        <div class="custom-card shadow-lg">
+            <div class="card-header-custom">
+                <h5 class="mb-0 text-white"><i class="bi bi-database-gear me-2"></i>Системни субекти (Потребители)</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-dark-custom mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">ИДЕНТИЧНОСТ</th>
+                            <th>ЕЛЕКТРОННА ПОЩА</th>
+                            <th>СТАТУС / РОЛЯ</th>
+                            <th class="text-end pe-4">ДЕЙСТВИЯ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model.Users)
+                        {
+                            var roles = await UserManager.GetRolesAsync(user);
+                            var currentRole = roles.FirstOrDefault() ?? "Guest";
+
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="user-info">
+                                        <div class="avatar-container">
+                                            <img src="@(user.ProfilePicturePath ?? "/images/profiles/default-avatar.png")" alt="avatar">
+                                        </div>
+                                        <span class="username">@user.UserName</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="email-text">@user.Email</span>
+                                </td>
+                                <td>
+                                    @{
+                                        var badgeClass = currentRole switch
+                                        {
+                                            "Admin" => "role-admin",
+                                            "Moderator" => "role-mod",
+                                            "User" => "role-user",
+                                            _ => "role-guest"
+                                        };
+                                    }
+                                    <span class="role-badge @badgeClass">@currentRole.ToUpper()</span>
+                                </td>
+                                <td class="pe-4 text-end">
+                                    <div class="action-group">
+                                        <form asp-action="UpdateRole" method="post" class="d-flex align-items-center gap-2">
+                                            <input type="hidden" name="userId" value="@user.Id" />
+                                            <select name="newRole" class="form-select-custom">
+                                                <option selected disabled>Промени...</option>
+                                                <option value="Guest">Guest</option>
+                                                <option value="User">User</option>
+                                                <option value="Moderator">Moderator</option>
+                                                <option value="Admin">Admin</option>
+                                            </select>
+                                            <button type="submit" class="btn-action-ok" title="Запази роля">
+                                                <i class="bi bi-check2"></i>
+                                            </button>
+                                        </form>
+
+                                        @if (user.UserName != User.Identity.Name)
+                                        {
+                                            <form asp-action="DeleteUser" method="post" onsubmit="return confirm('Наистина ли искате да изтриете този потребител?');">
+                                                <input type="hidden" name="userId" value="@user.Id" />
+                                                <button type="submit" class="btn-action-delete" title="Изтрий потребител">
+                                                    <i class="bi bi-trash3"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --bg-color: #0f111a;
+        --card-bg: #1a1d29;
+        --accent-blue: #3d5afe;
+        --accent-cyan: #00e5ff;
+        --text-main: #e0e0e0;
+    }
+
+    .admin-wrapper {
+        background-color: var(--bg-color);
+        min-height: 100vh;
+        font-family: 'Inter', sans-serif;
+        color: var(--text-main);
+        padding-bottom: 50px;
+    }
+
+    /* Quick Actions */
+    .btn-quick-action {
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        font-size: 0.9rem;
+    }
+
+    .action-primary {
+        background: linear-gradient(45deg, var(--accent-blue), var(--accent-cyan));
+        color: white;
+        box-shadow: 0 4px 15px rgba(61, 90, 254, 0.3);
+    }
+
+        .action-primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 229, 255, 0.4);
+            color: white;
+        }
+
+    .action-outline {
+        background: transparent;
+        color: var(--text-main);
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+        .action-outline:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            transform: translateY(-5px);
+        }
+
+    /* Stat Cards */
+    .stat-card {
+        background: var(--card-bg);
+        border: 1px solid rgba(255,255,255,0.05);
+        padding: 25px;
+        border-radius: 20px;
+        position: relative;
+        overflow: hidden;
+        transition: 0.3s;
+    }
+
+    .stat-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #888;
+        letter-spacing: 1px;
+    }
+
+    .stat-value {
+        display: block;
+        font-size: 2rem;
+        font-weight: 800;
+        margin-top: 5px;
+        color: #fff;
+    }
+
+    .stat-icon {
+        position: absolute;
+        right: 20px;
+        bottom: 15px;
+        font-size: 3rem;
+        opacity: 0.07;
+        color: var(--accent-cyan);
+    }
+
+    /* Pulse Animations */
+    .pulse-blue {
+        animation: pulseBlue 3s infinite;
+    }
+
+    .pulse-cyan {
+        animation: pulseCyan 4s infinite;
+    }
+    @@keyframes pulseBlue {
+        0%, 100% {
+            border-color: rgba(61, 90, 254, 0.1);
+        }
+
+        50% {
+            border-color: rgba(61, 90, 254, 0.4);
+        }
+    }
+    @@keyframes pulseCyan {
+        0%, 100% {
+            border-color: rgba(0, 229, 255, 0.1);
+        }
+
+        50% {
+            border-color: rgba(0, 229, 255, 0.4);
+        }
+    }
+
+    /* Custom Table */
+    .custom-card {
+        background: var(--card-bg);
+        border-radius: 24px;
+        border: 1px solid rgba(255,255,255,0.05);
+        overflow: hidden;
+    }
+
+    .card-header-custom {
+        padding: 25px;
+        background: rgba(255,255,255,0.02);
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .table-dark-custom {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .table-dark-custom thead th {
+            color: #666;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 20px 15px;
+            border-bottom: 2px solid rgba(255,255,255,0.03);
+        }
+
+        .table-dark-custom td {
+            padding: 20px 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            vertical-align: middle;
+        }
+
+        .table-dark-custom tbody tr:hover {
+            background: rgba(255,255,255,0.015) !important;
+        }
+
+    /* User Styles */
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .avatar-container img {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        object-fit: cover;
+        border: 2px solid rgba(255,255,255,0.08);
+    }
+
+    .username {
+        font-weight: 600;
+        color: #fff;
+        font-size: 1rem;
+    }
+
+    .email-text {
+        font-family: 'Inter', sans-serif;
+        color: #888;
+        font-size: 0.85rem;
+    }
+
+    /* Badges */
+    .role-badge {
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 0.65rem;
+        font-weight: 800;
+        display: inline-block;
+    }
+
+    .role-admin {
+        background: rgba(255, 23, 68, 0.1);
+        color: #ff1744;
+        border: 1px solid rgba(255, 23, 68, 0.2);
+    }
+
+    .role-mod {
+        background: rgba(255, 196, 0, 0.1);
+        color: #ffc400;
+        border: 1px solid rgba(255, 196, 0, 0.2);
+    }
+
+    .role-user {
+        background: rgba(61, 90, 254, 0.1);
+        color: #3d5afe;
+        border: 1px solid rgba(61, 90, 254, 0.2);
+    }
+
+    .role-guest {
+        background: rgba(158, 158, 158, 0.1);
+        color: #9e9e9e;
+        border: 1px solid rgba(158, 158, 158, 0.2);
+    }
+
+    /* Inputs & Buttons */
+    .form-select-custom {
+        background: #0b0d14;
+        color: #fff;
+        border: 1px solid #333;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        padding: 6px 12px;
+        outline: none;
+    }
+
+    .btn-action-ok {
+        background: var(--accent-blue);
+        color: white;
+        border: none;
+        padding: 7px 12px;
+        border-radius: 10px;
+        transition: 0.2s;
+    }
+
+        .btn-action-ok:hover {
+            background: var(--accent-cyan);
+            box-shadow: 0 0 15px var(--accent-cyan);
+            color: #000;
+        }
+
+    .btn-action-delete {
+        background: transparent;
+        color: #ff1744;
+        border: 1px solid rgba(255,23,68,0.3);
+        padding: 7px 12px;
+        border-radius: 10px;
+        transition: 0.2s;
+        margin-left: 5px;
+    }
+
+        .btn-action-delete:hover {
+            background: #ff1744;
+            color: white;
+            border-color: #ff1744;
+        }
+</style>

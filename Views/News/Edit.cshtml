@@ -1,0 +1,316 @@
+﻿@model TheNewsToday.Models.NewsItem
+
+@{
+    ViewData["Title"] = "РЕДАКЦИЯ НА ПУБЛИКАЦИЯ";
+}
+
+<div class="cyber-edit-wrapper py-5">
+    <div class="container">
+
+        @* --- EDITOR HEADER --- *@
+        <div class="mb-5 animate-fade-in">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <span class="cyber-badge-blue">SYSTEM_EDITOR_MODE</span>
+                <span class="cyber-id-tag">REF_ID: @Model.Id.ToString().ToUpper().Substring(0, 8)</span>
+            </div>
+            <h1 class="cyber-glitch-title">РЕДАКТИРАНЕ_ОБЕКТ</h1>
+            <div class="cyber-divider-horizontal"></div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="cyber-glass-card-edit p-4 p-md-5 animate-fade-in">
+
+                    <form asp-action="Edit" method="post">
+                        <div asp-validation-summary="ModelOnly" class="cyber-error-summary mb-4"></div>
+
+                        @* HIDDEN FIELDS *@
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="Author" />
+                        <input type="hidden" asp-for="CreatedAt" />
+                        <input type="hidden" asp-for="ImagePath" />
+
+                        <div class="row g-4">
+                            @* TITLE *@
+                            <div class="col-md-8">
+                                <label class="cyber-form-label">ЗАГЛАВИЕ_НА_СТАТИЯТА</label>
+                                <div class="input-glow-wrapper">
+                                    <input asp-for="Title" class="form-control cyber-input-v3" placeholder="Въведете заглавие..." />
+                                </div>
+                                <span asp-validation-for="Title" class="cyber-validation-msg"></span>
+                            </div>
+
+                            @* CATEGORY *@
+                            <div class="col-md-4">
+                                <label class="cyber-form-label">СЕКТОР</label>
+                                <select asp-for="Category" class="form-select cyber-input-v3">
+                                    <option value="Спорт">Спорт</option>
+                                    <option value="Технологии">Технологии</option>
+                                    <option value="Свят">Свят</option>
+                                    <option value="Култура">Култура</option>
+                                    <option value="Икономика">Икономика</option>
+                                </select>
+                            </div>
+
+                            @* IMAGE PREVIEW *@
+                            @if (!string.IsNullOrEmpty(Model.ImagePath))
+                            {
+                                <div class="col-12">
+                                    <label class="cyber-form-label">АКТИВНО_ИЗОБРАЖЕНИЕ [LOCKED]</label>
+                                    <div class="cyber-preview-container">
+                                        <img src="@Model.ImagePath" alt="Current" class="img-fluid rounded" />
+                                        <div class="preview-overlay">
+                                            <i class="bi bi-lock-fill me-2"></i> МЕТАДАННИТЕ НА ИЗОБРАЖЕНИЕТО СА САМО ЗА ЧЕТЕНЕ
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            @* CONTENT *@
+                            <div class="col-12">
+                                <label class="cyber-form-label">ТЯЛО_НА_ПУБЛИКАЦИЯТА (TEXT_DATA)</label>
+                                <textarea asp-for="Content" class="form-control cyber-input-v3 cyber-textarea font-monospace" rows="12"></textarea>
+                                <span asp-validation-for="Content" class="cyber-validation-msg"></span>
+                            </div>
+
+                            @* STATUS SWITCH *@
+                            <div class="col-12">
+                                <div class="cyber-status-box d-flex align-items-center justify-content-between p-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="status-radar">
+                                            <div class="radar-dot"></div>
+                                        </div>
+                                        <div>
+                                            <p class="mb-0 cyber-status-text">ПУБЛИЧЕН_СТАТУС</p>
+                                            <small class="text-muted" style="font-size: 0.65rem;">АКТИВИРАНЕ НА ГЛОБАЛНА ВИДИМОСТ</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-check form-switch cyber-switch">
+                                        <input asp-for="IsApproved" class="form-check-input" type="checkbox" role="switch">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @* ACTIONS *@
+                        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center mt-5 pt-4 border-top border-white border-opacity-10 gap-3">
+                            <a asp-action="Index" class="cyber-cancel-link">
+                                <i class="bi bi-x-circle me-1"></i> ПРЕКРАТИ_ОПЕРАЦИЯТА
+                            </a>
+                            <button type="submit" class="btn-cyber-confirm px-5">
+                                UPDATE_DATABASE <i class="bi bi-cpu ms-2"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --cyber-blue: #3b82f6;
+        --cyber-cyan: #00f3ff;
+        --cyber-bg-dark: #0a0a0c;
+        --glass-edit: rgba(255, 255, 255, 0.03);
+    }
+
+    .cyber-edit-wrapper {
+        min-height: 100vh;
+        background: radial-gradient(circle at top right, #111115 0%, #050508 100%);
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* HEADER ELEMENTS */
+    .cyber-badge-blue {
+        background: rgba(59, 130, 246, 0.1);
+        color: var(--cyber-blue);
+        border: 1px solid var(--cyber-blue);
+        padding: 4px 12px;
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+    }
+
+    .cyber-id-tag {
+        color: rgba(255,255,255,0.3);
+        font-size: 0.65rem;
+    }
+
+    .cyber-glitch-title {
+        font-family: 'Orbitron', sans-serif;
+        color: #fff;
+        font-weight: 900;
+        letter-spacing: 4px;
+        margin-top: 10px;
+    }
+
+    .cyber-divider-horizontal {
+        width: 100px;
+        height: 4px;
+        background: var(--cyber-blue);
+        margin-top: 10px;
+        box-shadow: 0 0 15px var(--cyber-blue);
+    }
+
+    /* CARD STYLE */
+    .cyber-glass-card-edit {
+        background: var(--glass-edit);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 4px;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+
+    /* INPUTS */
+    .cyber-form-label {
+        font-size: 0.6rem;
+        color: var(--cyber-blue);
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+        display: block;
+    }
+
+    .cyber-input-v3 {
+        background: rgba(0, 0, 0, 0.4) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        color: #fff !important;
+        padding: 12px 15px !important;
+        border-radius: 2px !important;
+        transition: 0.3s;
+    }
+
+        .cyber-input-v3:focus {
+            border-color: var(--cyber-blue) !important;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.2) !important;
+        }
+
+    .cyber-textarea {
+        line-height: 1.6;
+        font-size: 0.9rem;
+    }
+
+    /* PREVIEW */
+    .cyber-preview-container {
+        position: relative;
+        max-height: 250px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+
+        .cyber-preview-container img {
+            width: 100%;
+            filter: brightness(0.4) grayscale(1);
+        }
+
+    .preview-overlay {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-30%, -50%);
+        color: var(--cyber-blue);
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    /* STATUS RADAR */
+    .cyber-status-box {
+        background: rgba(255,255,255,0.02);
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .status-radar {
+        width: 30px;
+        height: 30px;
+        border: 1px solid var(--cyber-blue);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .radar-dot {
+        width: 6px;
+        height: 6px;
+        background: var(--cyber-blue);
+        border-radius: 50%;
+        animation: pulseRadar 2s infinite;
+    }
+
+    @@keyframes pulseRadar {
+        0% {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        100% {
+            transform: scale(2.5);
+            opacity: 0;
+        }
+    }
+
+    .cyber-status-text {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #fff;
+    }
+
+    /* SWITCH CUSTOM */
+    .cyber-switch .form-check-input {
+        background-color: rgba(255,255,255,0.1);
+        border-color: rgba(255,255,255,0.1);
+        width: 3em;
+        height: 1.5em;
+    }
+
+        .cyber-switch .form-check-input:checked {
+            background-color: var(--cyber-blue);
+            border-color: var(--cyber-blue);
+        }
+
+    /* BUTTONS */
+    .btn-cyber-confirm {
+        background: var(--cyber-blue);
+        color: #fff;
+        border: none;
+        padding: 12px 30px;
+        font-weight: 900;
+        font-size: 0.8rem;
+        letter-spacing: 2px;
+        transition: 0.3s;
+        border-radius: 2px;
+    }
+
+        .btn-cyber-confirm:hover {
+            background: #2563eb;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+            transform: translateY(-2px);
+        }
+
+    .cyber-cancel-link {
+        color: rgba(255,255,255,0.4);
+        text-decoration: none;
+        font-size: 0.7rem;
+        font-weight: 700;
+        transition: 0.3s;
+    }
+
+        .cyber-cancel-link:hover {
+            color: #fff;
+        }
+
+    .cyber-validation-msg {
+        color: #ff4d4d;
+        font-size: 0.65rem;
+        margin-top: 5px;
+        display: block;
+    }
+</style>
+
+
+
